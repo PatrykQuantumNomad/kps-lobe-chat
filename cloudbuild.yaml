@@ -41,7 +41,7 @@ steps:
   #     - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
   #     - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
   #     - 'USE_INTERNAL_IP=true'
-substitutions:
+#substitutions:
   # _INGRESS_URL: lobechat.kubert.tekstackapps.com
   # _NAMESPACE: kubert-assistant
   # _CHART: fastapi-app
