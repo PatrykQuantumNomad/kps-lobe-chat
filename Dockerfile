@@ -71,6 +71,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=sharp --chown=nextjs:nodejs /app/node_modules/.pnpm ./node_modules/.pnpm
 
+# Change ownership of /app directory itself
+RUN chown -R nextjs:nodejs /app
+
 USER nextjs
 
 EXPOSE 3210
