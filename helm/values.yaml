@@ -1,0 +1,56 @@
+image:
+  repository: ${_IMAGE}
+  tag: ${SHORT_SHA}
+ingress:
+  enabled: true
+  className: ${_INGRESS_CLASS_NAME}
+  url: ${_INGRESS_URL}
+  clusterIssuer: ${_CLUSTER_ISSUER}
+automountServiceAccountToken: true
+rbac:
+  create: true
+podSecurityContext:
+  enabled: true
+  runAsNonRoot: true
+  runAsUser: 1001
+  runAsGroup: 1001
+  fsGroup: 1001
+containerSecurityContext:
+  enabled: true
+  privileged: false
+  readOnlyRootFilesystem: false
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  capabilities:
+    drop:
+    - ALL
+containerPorts:
+  http: 3210
+extraEnvVars:
+  - name: PLUGIN_SETTINGS
+    value: "search-engine:SERPAPI_API_KEY=36b1dacee6c8d0d6423d1d457682d55365b9f018"
+  - name: DEFAULT_AGENT_CONFIG
+    value: 'model=gpt-4o;tts.sttLocale=en-US;plugins=search-engine,lobe-image-designer;inputTemplate="Hello; I am a Kubert assistant;"'
+  - name: "KEYCLOAK_ISSUER"
+    value: "https://${_KEYCLOAK_DOMAIN}/realms/${_KEYCLOAK_OPS_REALM}"
+  - name: "NEXTAUTH_URL"
+    value: "https://${_INGRESS_URL}/api/auth"
+  - name: "NEXT_AUTH_SECRET"
+    value: "${_COOKIE}"
+  - name: "NEXT_AUTH_SSO_PROVIDERS"
+    value: "keycloak"
+  - name: "NEXT_PUBLIC_DEVELOPER_DEBUG"
+    value: "1"
+deploymentAnnotations:
+  "secret.reloader.stakater.com/reload": ${_LOBE_CHAT_SECRET}
+extraEnvVarsSecret: ${_LOBE_CHAT_SECRET}
+resources:
+  limits:
+    cpu: "150m"
+    memory: 256Mi
+  requests:
+    cpu: "50m"
+    memory: 64Mi
+livenessProbe: {}
+readinessProbe: {}
