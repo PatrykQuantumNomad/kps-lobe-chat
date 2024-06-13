@@ -42,14 +42,14 @@ export const getAppConfig = () => {
 
       AGENTS_INDEX_URL: !!process.env.AGENTS_INDEX_URL
         ? process.env.AGENTS_INDEX_URL
-        : '',
+        : 'https://custom-agents-url.com',
 
       DEFAULT_AGENT_CONFIG: process.env.DEFAULT_AGENT_CONFIG || '',
       SYSTEM_AGENT: process.env.SYSTEM_AGENT,
 
       PLUGINS_INDEX_URL: !!process.env.PLUGINS_INDEX_URL
         ? process.env.PLUGINS_INDEX_URL
-        : '',
+        : 'https://custom-plugins-url.com',
 
       PLUGIN_SETTINGS: process.env.PLUGIN_SETTINGS,
       SITE_URL: process.env.SITE_URL,

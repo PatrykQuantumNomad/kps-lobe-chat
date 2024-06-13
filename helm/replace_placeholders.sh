@@ -21,3 +21,6 @@ sed -i "s|\${_INGRESS_HOSTNAME}|${_INGRESS_HOSTNAME}|g" "next-sitemap.config.mjs
 
 sed -i "s|\${_AGENT_REPO_HOSTNAME}|${_AGENT_REPO_HOSTNAME}|g" "$VALUES_YAML_PATH"
 sed -i "s|\${_PLUGIN_REPO_HOSTNAME}|${_PLUGIN_REPO_HOSTNAME}|g" "$VALUES_YAML_PATH"
+
+# These to .env file to support the nextjs build which requires these vars
+echo -e "AGENTS_INDEX_URL=https://${_AGENT_REPO_HOSTNAME}\nPLUGINS_INDEX_URL=https://${_PLUGIN_REPO_HOSTNAME}" > .env
