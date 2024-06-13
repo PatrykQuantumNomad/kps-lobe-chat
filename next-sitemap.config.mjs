@@ -1,10 +1,6 @@
 import { glob } from 'glob';
 
-const isVercelPreview = process.env.VERCEL === '1' && process.env.VERCEL_ENV !== 'production';
-
-const vercelPreviewUrl = `https://${process.env.VERCEL_URL}`;
-
-const siteUrl = isVercelPreview ? vercelPreviewUrl : 'https://chat-preview.lobehub.com';
+const siteUrl = '${_INGRESS_HOSTNAME}';
 
 /** @type {import('next-sitemap').IConfig} */
 const config = {
@@ -46,8 +42,8 @@ const config = {
 
     return paths;
   },
-  siteUrl,
   generateRobotsTxt: true,
+  siteUrl,
 };
 
 export default config;

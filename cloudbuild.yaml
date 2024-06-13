@@ -3,19 +3,18 @@ steps:
   - name: 'alpine'
     id: Substitute
     entrypoint: 'sh'
-    args: ['-c', './replace_placeholders.sh']
+    args: ['-c', './helm/replace_placeholders.sh']
     env:
       - '_IMAGE=${_IMAGE}'
       - 'SHORT_SHA=${SHORT_SHA}'
       - '_INGRESS_CLASS_NAME=${_INGRESS_CLASS_NAME}'
-      - '_INGRESS_URL=${_INGRESS_URL}'
+      - '_INGRESS_HOSTNAME=${_INGRESS_HOSTNAME}'
       - '_CLUSTER_ISSUER=${_CLUSTER_ISSUER}'
       - '_PROM_LABEL_KEY=${_PROM_LABEL_KEY}'
       - '_PROM_LABEL_VALUE=${_PROM_LABEL_VALUE}'
       - '_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}'
       - '_KEYCLOAK_DOMAIN=${_KEYCLOAK_DOMAIN}'
       - '_KEYCLOAK_OPS_REALM=${_KEYCLOAK_OPS_REALM}'
-    dir: "helm"
 
   # Step 2: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
@@ -49,7 +48,7 @@ steps:
       - 'USE_INTERNAL_IP=true'
     dir: "helm"
 substitutions:
-  _INGRESS_URL: lobechat.kubert.tekstackapps.com
+  _INGRESS_HOSTNAME: lobechat.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.7
