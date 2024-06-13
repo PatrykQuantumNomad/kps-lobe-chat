@@ -15,6 +15,8 @@ steps:
       - '_LOBE_CHAT_SECRET=${_LOBE_CHAT_SECRET}'
       - '_KEYCLOAK_DOMAIN=${_KEYCLOAK_DOMAIN}'
       - '_KEYCLOAK_OPS_REALM=${_KEYCLOAK_OPS_REALM}'
+      - '_PLUGIN_REPO_HOSTNAME=${_PLUGIN_REPO_HOSTNAME}'
+      - '_AGENT_REPO_HOSTNAME=${_AGENT_REPO_HOSTNAME}'
 
   # Step 2: Build the Docker image
   - name: 'gcr.io/cloud-builders/docker'
@@ -49,6 +51,8 @@ steps:
     dir: "helm"
 substitutions:
   _INGRESS_HOSTNAME: lobechat.kubert.tekstackapps.com
+  _AGENT_REPO_HOSTNAME: lobechat-agents.kubert.tekstackapps.com
+  _PLUGIN_REPO_HOSTNAME: lobechat-plugins.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
   _CHART_VERSION: 1.0.7

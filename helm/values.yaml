@@ -41,6 +41,10 @@ extraEnvVars:
     value: "keycloak"
   - name: "NEXT_PUBLIC_DEVELOPER_DEBUG"
     value: "1"
+  - name: AGENTS_INDEX_URL
+    value: "https://${_AGENT_REPO_HOSTNAME}"
+  - name: PLUGINS_INDEX_URL
+    value: "https://${_PLUGIN_REPO_HOSTNAME}"
 deploymentAnnotations:
   "secret.reloader.stakater.com/reload": ${_LOBE_CHAT_SECRET}
 extraEnvVarsSecret: ${_LOBE_CHAT_SECRET}

@@ -42,14 +42,14 @@ export const getAppConfig = () => {
 
       AGENTS_INDEX_URL: !!process.env.AGENTS_INDEX_URL
         ? process.env.AGENTS_INDEX_URL
-        : 'https://lobechat-agents.kubert.tekstackapps.com/index.json',
+        : '',
 
       DEFAULT_AGENT_CONFIG: process.env.DEFAULT_AGENT_CONFIG || '',
       SYSTEM_AGENT: process.env.SYSTEM_AGENT,
 
       PLUGINS_INDEX_URL: !!process.env.PLUGINS_INDEX_URL
         ? process.env.PLUGINS_INDEX_URL
-        : 'https://lobechat-plugins.kubert.tekstackapps.com/index.json',
+        : '',
 
       PLUGIN_SETTINGS: process.env.PLUGIN_SETTINGS,
       SITE_URL: process.env.SITE_URL,

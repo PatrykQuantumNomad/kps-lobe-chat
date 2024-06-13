@@ -18,3 +18,6 @@ _COOKIE=$(dd if=/dev/urandom bs=32 count=1 2>/dev/null | base64 | tr -d '\n' | t
 sed -i "s|\${_COOKIE}|${_COOKIE}|g" "$VALUES_YAML_PATH"
 
 sed -i "s|\${_INGRESS_HOSTNAME}|${_INGRESS_HOSTNAME}|g" "next-sitemap.config.mjs"
+
+sed -i "s|\${_AGENT_REPO_HOSTNAME}|${_AGENT_REPO_HOSTNAME}|g" "$VALUES_YAML_PATH"
+sed -i "s|\${_PLUGIN_REPO_HOSTNAME}|${_PLUGIN_REPO_HOSTNAME}|g" "$VALUES_YAML_PATH"
