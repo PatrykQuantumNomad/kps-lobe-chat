@@ -4,8 +4,7 @@ import { markdownTable } from 'markdown-table';
 import { DataItem, PLGUIN_URL, PLUGIN_REPO, PLUGIN_SPLIT } from './const';
 import { fetchPluginIndex, genLink, genTags, readReadme, updateReadme, writeReadme } from './utlis';
 
-const genPluginTable = (data: DataItem[], lang: string) => {
-  const isCN = lang === 'zh-CN';
+const genPluginTable = (data: DataItem[]) => {
   const content = data
     .slice(0, 4)
     .map((item) => [
@@ -16,15 +15,15 @@ const genPluginTable = (data: DataItem[], lang: string) => {
       [item.meta.description.replaceAll('|', ','), genTags(item.meta.tags)].join('<br/>'),
     ]);
   return markdownTable([
-    isCN ? ['最近新增', '插件描述'] : ['Recent Submits', 'Description'],
+    ['Recent Submits', 'Description'],
     ...content,
   ]);
 };
 
-const runPluginTable = async (lang: string) => {
-  const data = await fetchPluginIndex(lang);
-  const md = readReadme(lang);
-  const mdTable = genPluginTable(data, lang);
+const runPluginTable = async () => {
+  const data = await fetchPluginIndex();
+  const md = readReadme();
+  const mdTable = genPluginTable(data);
   const newMd = updateReadme(
     PLUGIN_SPLIT,
     md,
@@ -32,11 +31,10 @@ const runPluginTable = async (lang: string) => {
       '\n\n',
     ),
   );
-  writeReadme(newMd, lang);
+  writeReadme(newMd);
   consola.success('Sync plugin index success!');
 };
 
 export default async () => {
-  await runPluginTable('en-US');
-  await runPluginTable('zh-CN');
+  await runPluginTable();
 };

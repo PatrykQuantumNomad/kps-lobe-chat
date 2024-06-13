@@ -3,8 +3,8 @@
 import { createStyles } from 'antd-style';
 import { rgba } from 'polished';
 import { memo } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
+import Image from 'next/image';
 
 const useStyles = createStyles(({ css, token }) => {
   return {
@@ -30,8 +30,6 @@ const useStyles = createStyles(({ css, token }) => {
 const Hero = memo(() => {
   const { styles } = useStyles();
 
-  const { t } = useTranslation('welcome');
-
   return (
     <>
       <Flexbox
@@ -43,8 +41,7 @@ const Hero = memo(() => {
         justify={'center'}
         wrap={'wrap'}
       >
-        <strong style={{ fontSize: 'min(56px, 8vw)' }}>LobeChat</strong>
-        <span>{t('slogan.title')}</span>
+        <strong style={{ fontSize: 'min(56px, 8vw)' }}>LobeChat + Kubert</strong>        
       </Flexbox>
       <Flexbox
         align={'center'}
@@ -54,7 +51,14 @@ const Hero = memo(() => {
         justify={'center'}
         wrap={'wrap'}
       >
-        {t('slogan.desc1')}
+        <Image
+        alt="Kubert"
+        height={100}
+        src="/images/kubertisolated.png"
+        style={{
+          marginBottom: '10',
+        }}
+        width={100}/>
       </Flexbox>
     </>
   );

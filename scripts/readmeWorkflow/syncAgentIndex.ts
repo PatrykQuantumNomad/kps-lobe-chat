@@ -5,8 +5,7 @@ import qs from 'query-string';
 import { AGENT_REPO, AGENT_SPLIT, DataItem, MARKET_URL } from './const';
 import { fetchAgentIndex, genLink, genTags, readReadme, updateReadme, writeReadme } from './utlis';
 
-const genAgentTable = (data: DataItem[], lang: string) => {
-  const isCN = lang === 'zh-CN';
+const genAgentTable = (data: DataItem[]) => {
   const content = data.slice(0, 4).map((item) => [
     [
       genLink(
@@ -21,15 +20,15 @@ const genAgentTable = (data: DataItem[], lang: string) => {
     [item.meta.description.replaceAll('|', ','), genTags(item.meta.tags)].join('<br/>'),
   ]);
   return markdownTable([
-    isCN ? ['最近新增', '助手说明'] : ['Recent Submits', 'Description'],
+    ['Recent Submits', 'Description'],
     ...content,
   ]);
 };
 
-const runAgentTable = async (lang: string) => {
-  const data = await fetchAgentIndex(lang);
-  const md = readReadme(lang);
-  const mdTable = genAgentTable(data, lang);
+const runAgentTable = async () => {
+  const data = await fetchAgentIndex();
+  const md = readReadme();
+  const mdTable = genAgentTable(data);
   const newMd = updateReadme(
     AGENT_SPLIT,
     md,
@@ -37,11 +36,10 @@ const runAgentTable = async (lang: string) => {
       '\n\n',
     ),
   );
-  writeReadme(newMd, lang);
+  writeReadme(newMd);
   consola.success('Sync agent index success!');
 };
 
 export default async () => {
-  await runAgentTable('en-US');
-  await runAgentTable('zh-CN');
+  await runAgentTable();
 };

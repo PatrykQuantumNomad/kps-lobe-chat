@@ -52,7 +52,7 @@ substitutions:
   _INGRESS_URL: lobechat.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.5
+  _CHART_VERSION: 1.0.7
 images:
   - "${_IMAGE}:${SHORT_SHA}"
 options:
