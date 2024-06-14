@@ -55,7 +55,7 @@ substitutions:
   _PLUGIN_REPO_HOSTNAME: lobechat-plugins.kubert.tekstackapps.com
   _NAMESPACE: kubert-assistant
   _CHART: workload-app
-  _CHART_VERSION: 1.0.7
+  _CHART_VERSION: 1.0.9
 images:
   - "${_IMAGE}:${SHORT_SHA}"
 options:
