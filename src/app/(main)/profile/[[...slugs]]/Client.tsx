@@ -55,7 +55,7 @@ export const useStyles = createStyles(
         border-radius: unset;
       `,
     }) as Partial<{
-      [k in keyof ElementsConfig]: any;
+      [_ in keyof ElementsConfig]: any;
     }>,
 );
 

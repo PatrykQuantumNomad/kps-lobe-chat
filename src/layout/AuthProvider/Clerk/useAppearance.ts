@@ -89,7 +89,7 @@ export const useStyles = createStyles(
         order: -1;
       `,
     }) as Partial<{
-      [k in keyof ElementsConfig]: any;
+      [_ in keyof ElementsConfig]: any;
     }>,
 );
 

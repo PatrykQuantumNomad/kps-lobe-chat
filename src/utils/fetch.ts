@@ -364,7 +364,7 @@ export const fetchSSE = async (url: string, options: RequestInit & FetchSSEOptio
       openWhenHidden: true,
       signal: options.signal,
     });
-  } catch {}
+  } catch { /* empty */ }
 
   // only call onFinish when response is available
   // so like abort, we don't need to call onFinish
