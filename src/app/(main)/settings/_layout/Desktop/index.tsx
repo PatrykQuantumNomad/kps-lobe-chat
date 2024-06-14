@@ -50,7 +50,7 @@ const Layout = memo<LayoutProps>(({ children, category }) => {
       >
         <Flexbox
           gap={64}
-          paddingInline = {mobile ? undefined : 24}
+          paddingInline={mobile ? undefined : 24}
           style={{
             maxWidth: 1024,
           }}
