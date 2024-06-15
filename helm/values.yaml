@@ -1,6 +1,6 @@
 image:
-  repository: ${_IMAGE}
-  tag: ${SHORT_SHA}
+  repository: "${_IMAGE}"
+  tag: "${SHORT_SHA}"
 ingress:
   enabled: true
   className: ${_INGRESS_CLASS_NAME}
