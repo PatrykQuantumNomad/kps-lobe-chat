@@ -22,8 +22,8 @@
     "type": "git",
     "url": ""
   },
-  "license": "MIT",
-  "author": "LobeHub <i@lobehub.com>",
+  "license": "",
+  "author": "",
   "sideEffects": false,
   "scripts": {
     "build": "next build",
@@ -42,7 +42,6 @@
     "lint:mdx": "eslint \"{contributing,docs}/**/*.mdx\" --quiet --fix",
     "lint:style": "stylelint \"{src,tests}/**/*.{js,jsx,ts,tsx}\" --fix",
     "lint:ts": "eslint \"{src,tests}/**/*.{js,jsx,ts,tsx}\" --fix",
-    "prepare": "husky",
     "prettier": "prettier -c --write \"**/**\"",
     "pull": "git pull",
     "release": "semantic-release",
@@ -219,7 +218,6 @@
     "glob": "^10.4.1",
     "gray-matter": "^4.0.3",
     "happy-dom": "^14.11.0",
-    "husky": "^9.0.11",
     "just-diff": "^6.0.2",
     "lint-staged": "^15.2.5",
     "lodash": "^4.17.21",

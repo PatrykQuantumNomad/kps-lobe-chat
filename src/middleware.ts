@@ -3,7 +3,6 @@ import { NextResponse } from 'next/server';
 
 import { authEnv } from '@/config/auth';
 import { auth } from '@/libs/next-auth';
-import { getToken } from 'next-auth/jwt';
 
 import { OAUTH_AUTHORIZED } from './const/auth';
 
