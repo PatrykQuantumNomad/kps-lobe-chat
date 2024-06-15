@@ -6,7 +6,6 @@ import { Flexbox } from 'react-layout-kit';
 
 import Header from '@/app/(main)/settings/_layout/Desktop/Header';
 import SideBar from '@/app/(main)/settings/_layout/Desktop/SideBar';
-import Footer from '@/app/(main)/settings/features/Footer';
 
 interface SettingLayoutProps {
   activeTitle?: ReactNode;
@@ -59,7 +58,6 @@ const SettingModalLayout = memo<SettingLayoutProps>(
           width={'100%'}
         >
           {children}
-          <Footer />
         </Flexbox>
       </Flexbox>
     );

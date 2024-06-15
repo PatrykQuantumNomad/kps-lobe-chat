@@ -4,7 +4,6 @@
 # general
 .DS_Store
 .idea
-.vscode
 .history
 .temp
 .env.local

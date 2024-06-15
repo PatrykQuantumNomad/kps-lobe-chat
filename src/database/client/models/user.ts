@@ -13,56 +13,93 @@ class _UserModel extends BaseModel {
   // **************** Query *************** //
 
   getUser = async (): Promise<DB_User & { id: number }> => {
-    const noUser = !(await this.table.count());
+    try {
+      const noUser = !(await this.table.count());
 
-    if (noUser) await this.table.put({ uuid: uuid() });
+      if (noUser) await this.table.put({ uuid: uuid() });
 
-    const list = (await this.table.toArray()) as (DB_User & { id: number })[];
+      const list = (await this.table.toArray()) as (DB_User & { id: number })[];
 
-    return list[0];
+      return list[0];
+    } catch (error) {
+      console.error('Error getting user:', error);
+      throw error;
+    }
   };
 
   getAgentConfig = async () => {
-    const user = await this.getUser();
-
-    return user.settings?.defaultAgent?.config as LobeAgentConfig;
+    try {
+      const user = await this.getUser();
+      return user.settings?.defaultAgent?.config as LobeAgentConfig;
+    } catch (error) {
+      console.error('Error getting agent config:', error);
+      throw error;
+    }
   };
   // **************** Create *************** //
 
   create = async (user: DB_User) => {
-    return this.table.put(user);
+    try {
+      return await this.table.put(user);
+    } catch (error) {
+      console.error('Error creating user:', error);
+      throw error;
+    }
   };
 
   // **************** Delete *************** //
 
-  clear() {
-    return this.table.clear();
-  }
+  clear = async () => {
+    try {
+      return await this.table.clear();
+    } catch (error) {
+      console.error('Error clearing user table:', error);
+      throw error;
+    }
+  };
 
   // **************** Update *************** //
 
   async updateSettings(settings: DeepPartial<DB_Settings>) {
-    const user = await this.getUser();
-
-    return this.update(user.id, { settings: settings as any });
+    try {
+      const user = await this.getUser();
+      return await this.update(user.id, { settings: settings as any });
+    } catch (error) {
+      console.error('Error updating settings:', error);
+      throw error;
+    }
   }
 
   async resetSettings() {
-    const user = await this.getUser();
-
-    return this.update(user.id, { avatar: undefined, settings: undefined });
+    try {
+      const user = await this.getUser();
+      return await this.update(user.id, { avatar: undefined, settings: undefined });
+    } catch (error) {
+      console.error('Error resetting settings:', error);
+      throw error;
+    }
   }
 
   async updateAvatar(avatar: string) {
-    const user = await this.getUser();
+    try {
+      const user = await this.getUser();
+      return await this.update(user.id, { avatar });
+    } catch (error) {
+      console.error('Error updating avatar:', error);
+      throw error;
+    }
 
-    return this.update(user.id, { avatar });
   }
 
   // **************** Helper *************** //
 
   private update = async (id: number, value: DeepPartial<DB_User>) => {
-    return this.table.update(id, value);
+    try {
+      return await this.table.update(id, value);
+    } catch (error) {
+      console.error('Error updating user:', error);
+      throw error;
+    }
   };
 }
 

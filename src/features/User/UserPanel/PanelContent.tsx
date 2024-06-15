@@ -2,27 +2,22 @@ import { useRouter } from 'next/navigation';
 import { memo } from 'react';
 import { Flexbox } from 'react-layout-kit';
 
-import BrandWatermark from '@/components/BrandWatermark';
 import Menu from '@/components/Menu';
 import { useUserStore } from '@/store/user';
 import { authSelectors } from '@/store/user/selectors';
 
 import DataStatistics from '../DataStatistics';
 import UserInfo from '../UserInfo';
-import UserLoginOrSignup from '../UserLoginOrSignup';
-import LangButton from './LangButton';
 import ThemeButton from './ThemeButton';
 import { useMenu } from './useMenu';
 
 const PanelContent = memo<{ closePopover: () => void }>(({ closePopover }) => {
   const router = useRouter();
   const isLoginWithAuth = useUserStore(authSelectors.isLoginWithAuth);
-  const [openSignIn, signOut, openUserProfile, enableAuth, enabledNextAuth] = useUserStore((s) => [
-    s.openLogin,
+  const [signOut, openUserProfile, enableAuth] = useUserStore((s) => [
     s.logout,
     s.openUserProfile,
-    s.enableAuth(),
-    s.enabledNextAuth,
+    s.enableAuth()
   ]);
   const { mainItems, logoutItems } = useMenu();
 
@@ -32,51 +27,37 @@ const PanelContent = memo<{ closePopover: () => void }>(({ closePopover }) => {
     closePopover();
   };
 
-  const handleSignIn = () => {
-    openSignIn();
-    closePopover();
-  };
-
   const handleSignOut = () => {
     signOut();
     closePopover();
-    // NextAuth doesn't need to redirect to login page
-    if (enabledNextAuth) return;
-    router.push('/login');
+    router.push('/welcome');
   };
 
   return (
     <Flexbox gap={2} style={{ minWidth: 300 }}>
-      {!enableAuth ? (
-        <>
-          <UserInfo />
-          <DataStatistics />
-        </>
-      ) : isLoginWithAuth ? (
+      {isLoginWithAuth ? (
         <>
           <UserInfo onClick={handleOpenProfile} />
           <DataStatistics />
         </>
-      ) : (
-        <UserLoginOrSignup onClick={handleSignIn} />
-      )}
-
+      ) : null}
       <Menu items={mainItems} onClick={closePopover} />
       <Flexbox
         align={'center'}
         horizontal
         justify={'space-between'}
-        style={isLoginWithAuth ? { paddingRight: 6 } : { padding: '6px 6px 6px 16px' }}
+        style={isLoginWithAuth ? { paddingRight: 6 } : { padding: '0px 0px 0px 0px' }}
       >
         {isLoginWithAuth ? (
           <Menu items={logoutItems} onClick={handleSignOut} />
-        ) : (
-          <BrandWatermark />
-        )}
-        <Flexbox align={'center'} flex={'none'} gap={6} horizontal>
-          <LangButton />
-          <ThemeButton />
-        </Flexbox>
+        ) : null}
+      </Flexbox>
+      <Flexbox
+        horizontal
+        justify={'right'}
+        style={{padding: '6px 6px 6px 0'}}
+      >
+        <ThemeButton />
       </Flexbox>
     </Flexbox>
   );

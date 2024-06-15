@@ -3,30 +3,59 @@ import { NextResponse } from 'next/server';
 
 import { authEnv } from '@/config/auth';
 import { auth } from '@/libs/next-auth';
+import { getToken } from 'next-auth/jwt';
 
 import { OAUTH_AUTHORIZED } from './const/auth';
 
 export const config = {
   matcher: [
-    // include any files in the api or trpc folders that might have an extension
-    '/(api|trpc)(.*)',
-    // include the /
-    '/',
+   // Protect all routes except for
+    '/((?!api/auth/session|api/auth/providers|api/auth/callback|api/auth/callback/keycloak|/api/auth/signout|api/auth/signin|api/auth/signin/keycloak|api/auth/csrf|api|trpc|_next/static|_next/image|favicon.ico|/|/welcome|/manifest.json|/icons/.*|/images/.*|/og/.*|/screenshots/.*).*)',
+    // Include API routes if they need protection
+    '/api/(.*)',
+    '/trpc/(.*)',
   ],
 };
 
 const defaultMiddleware = () => NextResponse.next();
 
 const nextAuthMiddleware = auth((req) => {
-  // skip the '/' route
-  if (req.nextUrl.pathname === '/') return NextResponse.next();
+   // Skip required paths
+  if (
+    req.nextUrl.pathname === '/' ||
+    req.nextUrl.pathname === '/welcome' ||
+    req.nextUrl.pathname === '/manifest.json' ||
+    req.nextUrl.pathname.startsWith('/icons/') ||
+    req.nextUrl.pathname.startsWith('/images/') ||
+    req.nextUrl.pathname.startsWith('/og/') ||
+    req.nextUrl.pathname.startsWith('/screenshots/') ||
+    req.nextUrl.pathname === '/api/auth/session' ||
+    req.nextUrl.pathname === '/api/auth/providers' ||
+    req.nextUrl.pathname === '/api/auth/signin' ||
+    req.nextUrl.pathname === '/api/auth/signin/keycloak' ||
+    req.nextUrl.pathname === '/api/auth/csrf' ||
+    req.nextUrl.pathname === '/api/auth/callback' ||
+    req.nextUrl.pathname === '/api/auth/callback/keycloak' ||
+    req.nextUrl.pathname === '/api/auth/signout'
+  ) {
+    return NextResponse.next();
+  }
 
+  // Retrieve session using getToken
+  //const session = await getToken({ req, secret: process.env.NEXT_AUTH_SECRET });
   // Just check if session exists
   const session = req.auth;
 
+  // Check if session exists and is valid
+  //const isLoggedIn = session?.exp && session.exp > Date.now() / 1000;
   // Check if next-auth throws errors
   // refs: https://github.com/lobehub/lobe-chat/pull/1323
   const isLoggedIn = !!session?.expires;
+
+  if (!isLoggedIn) {
+    // Redirect to welcome page if not logged in
+    return NextResponse.redirect(new URL('/welcome', req.url));
+  }
 
   // Remove & amend OAuth authorized header
   const requestHeaders = new Headers(req.headers);

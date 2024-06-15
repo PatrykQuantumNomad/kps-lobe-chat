@@ -7,14 +7,17 @@ import { useRouter } from 'next/navigation';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flexbox } from 'react-layout-kit';
+import { useUserStore } from '@/store/user';
 
 const Actions = memo<{ mobile?: boolean }>(({ mobile }) => {
-  const { t } = useTranslation('welcome');
+  const { t } = useTranslation(['welcome','auth']);
   const router = useRouter();
+  const [openSignIn, isSignedIn] =useUserStore((s) => [s.openLogin, s.isSignedIn]);
 
   return (
-    <Flexbox gap={16} horizontal={!mobile} justify={'center'} width={'100%'} wrap={'wrap'}>      
-      <Button
+    <Flexbox gap={16} horizontal={!mobile} justify={'center'}>
+      {isSignedIn?
+       <Button
         block={mobile}
         onClick={() => router.push('/chat')}
         size={'large'}
@@ -26,6 +29,11 @@ const Actions = memo<{ mobile?: boolean }>(({ mobile }) => {
           <Icon icon={SendHorizonal} />
         </Flexbox>
       </Button>
+      :
+        <Button block onClick={openSignIn} type={'primary'}>
+          {t('auth:login')}
+        </Button>
+      }
     </Flexbox>
   );
 });
