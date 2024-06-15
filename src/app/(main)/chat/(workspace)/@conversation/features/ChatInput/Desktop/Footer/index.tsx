@@ -1,7 +1,7 @@
 import { Icon } from '@lobehub/ui';
 import { Button, Space } from 'antd';
 import { createStyles } from 'antd-style';
-import { ChevronUp, CornerDownLeft, LucideCommand } from 'lucide-react';
+import { ChevronUp, CornerDownLeft } from 'lucide-react';
 import { rgba } from 'polished';
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,7 +17,6 @@ import { chatSelectors, topicSelectors } from '@/store/chat/selectors';
 import { filesSelectors, useFileStore } from '@/store/file';
 import { useUserStore } from '@/store/user';
 import { modelProviderSelectors, preferenceSelectors } from '@/store/user/selectors';
-import { isMacOS } from '@/utils/platform';
 
 import DragUpload from './DragUpload';
 import { LocalFiles } from './LocalFiles';
@@ -49,8 +48,6 @@ const useStyles = createStyles(({ css, prefixCls, token }) => {
     `,
   };
 });
-
-const isMac = isMacOS();
 
 interface FooterProps {
   setExpand?: (expand: boolean) => void;
@@ -88,7 +85,7 @@ const Footer = memo<FooterProps>(({ setExpand }) => {
 
   const cmdEnter = (
     <Flexbox gap={2} horizontal>
-      <Icon icon={isMac ? LucideCommand : ChevronUp} />
+      <Icon icon={ChevronUp} />
       <Icon icon={CornerDownLeft} />
     </Flexbox>
   );
