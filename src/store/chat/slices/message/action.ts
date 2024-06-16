@@ -139,7 +139,7 @@ const getAgentChatConfig = () => agentSelectors.currentAgentChatConfig(useAgentS
 const preventLeavingFn = (e: BeforeUnloadEvent) => {
   // set returnValue to trigger alert modal
   // Note: No matter what value is set, the browser will display the standard text
-  e.returnValue = '你有正在生成中的请求，确定要离开吗？';
+  e.returnValue = 'You have a request in progress, are you sure you want to leave?';
 };
 
 const toggleBooleanList = (ids: string[], id: string, loading: boolean) => {

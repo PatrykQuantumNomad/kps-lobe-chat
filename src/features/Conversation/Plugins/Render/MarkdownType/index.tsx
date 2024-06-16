@@ -16,7 +16,7 @@ const PluginMarkdownType = memo<PluginMarkdownTypeProps>(({ content, loading }) 
   if (loading) return <Loading />;
 
   return (
-    <Markdown fontSize={fontSize} variant={'chat'}>
+    <Markdown  allowHtml={true} fontSize={fontSize} variant={'chat'}>
       {content}
     </Markdown>
   );
