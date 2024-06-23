@@ -30,7 +30,6 @@ const PanelContent = memo<{ closePopover: () => void }>(({ closePopover }) => {
   const handleSignOut = () => {
     signOut();
     closePopover();
-    router.push('/welcome');
   };
 
   return (

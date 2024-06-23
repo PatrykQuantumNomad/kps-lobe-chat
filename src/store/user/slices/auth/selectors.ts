@@ -23,6 +23,7 @@ const username = (s: UserStore) => {
 };
 
 export const userProfileSelectors = {
+  accessToken: (s: UserStore) => s.nextSession?.access_token?? '',
   nickName,
   userAvatar: (s: UserStore): string => s.user?.avatar || '',
   userId: (s: UserStore) => s.user?.id,

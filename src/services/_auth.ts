@@ -49,8 +49,9 @@ export const getProviderAuthPayload = (provider: string) => {
 const createAuthTokenWithPayload = async (payload = {}) => {
   const accessCode = keyVaultsConfigSelectors.password(useUserStore.getState());
   const userId = userProfileSelectors.userId(useUserStore.getState());
+  const accessToken = userProfileSelectors.accessToken(useUserStore.getState())
 
-  return await createJWT<JWTPayload>({ accessCode, userId, ...payload });
+  return await createJWT<JWTPayload>({ accessCode, accessToken, userId, ...payload });
 };
 
 interface AuthParams {

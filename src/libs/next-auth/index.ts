@@ -23,6 +23,9 @@ const nextAuth = NextAuth({
       // Auth.js will process the `providerAccountId` automatically
       // ref: https://authjs.dev/reference/core/types#provideraccountid
       if (account) {
+        if (account.provider === 'keycloak' && account?.access_token) {
+          token.access_token = account?.access_token
+        }
         token.userId = account.providerAccountId;
       }
       return token;
@@ -31,6 +34,7 @@ const nextAuth = NextAuth({
       // Pick userid from token
       if (session.user) {
         session.user.id = (token.userId ?? session.user.id) as string;
+        session.access_token = token.access_token ?? session.access_token
       }
       return session;
     },

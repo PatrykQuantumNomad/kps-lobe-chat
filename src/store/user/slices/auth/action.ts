@@ -36,7 +36,7 @@ export const createAuthSlice: StateCreator<
     const enableNextAuth = get().enabledNextAuth;
     if (enableNextAuth) {
       const { signOut } = await import('next-auth/react');
-      signOut();
+      signOut({ callbackUrl: '/welcome' });
     }
   },
   openLogin: async () => {
