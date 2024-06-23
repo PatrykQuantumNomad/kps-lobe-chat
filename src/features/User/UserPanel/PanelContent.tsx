@@ -12,7 +12,6 @@ import ThemeButton from './ThemeButton';
 import { useMenu } from './useMenu';
 
 const PanelContent = memo<{ closePopover: () => void }>(({ closePopover }) => {
-  const router = useRouter();
   const isLoginWithAuth = useUserStore(authSelectors.isLoginWithAuth);
   const [signOut, openUserProfile, enableAuth] = useUserStore((s) => [
     s.logout,
