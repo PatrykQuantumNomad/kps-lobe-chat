@@ -8,6 +8,10 @@ ingress:
   clusterIssuer: ${_CLUSTER_ISSUER}
   corsAllowedOrigins:
     - "https://${_INGRESS_HOSTNAME}"
+  extraAnnotations: |
+    nginx.ingress.kubernetes.io/proxy-buffer-size: "16k"
+    nginx.ingress.kubernetes.io/proxy-buffers-number: "8"
+    nginx.ingress.kubernetes.io/proxy-busy-buffers-size: "24k"
 automountServiceAccountToken: false
 rbac:
   create: true
