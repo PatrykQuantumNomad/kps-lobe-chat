@@ -1,7 +1,20 @@
-import KeycloakProvider from 'next-auth/providers/keycloak';
+/**
+ * @file keycloak.ts
+ * @description Provides configuration for Keycloak as the authentication provider with NextAuth.js,
+ *              and implements a function to refresh the access token using Keycloak's token endpoint.
+ * @version 1.0.0
+ * @date 2024-06-23
+ * @copyright Translucent Computing 2024
+ */
 
+import KeycloakProvider from 'next-auth/providers/keycloak';
+import type { JWT } from "@auth/core/jwt"
 import { authEnv } from '@/config/auth';
 
+/**
+ * Keycloak provider configuration for NextAuth.js
+ * Configures Keycloak as the authentication provider with necessary parameters.
+ */
 const provider = {
   id: 'keycloak',
   provider: KeycloakProvider({
@@ -11,5 +24,65 @@ const provider = {
     issuer: authEnv.KEYCLOAK_ISSUER,
   }),
 };
+
+/**
+ * Refreshes the access token using Keycloak's token endpoint.
+ *
+ * @param {JWT} token - The current JWT token containing the refresh token.
+ * @returns {Promise<JWT>} - A promise that resolves to the new JWT token with refreshed access and refresh tokens.
+ *
+ * If the refresh is successful, it returns the updated token object with a new access token,
+ * new access token expiry time, and possibly a new refresh token.
+ * If the refresh fails, it logs the error and returns the old token object with an error field.
+ */
+export async function refreshAccessToken(token: JWT): Promise<JWT> {
+  if (!token.refreshToken) {
+    console.log("No refresh token available. User must log in again.");
+    return {
+      ...token,
+      error: "NoRefreshTokenError",
+    };
+  }
+
+  try {
+    const params: Record<string, string> = {
+      client_id: authEnv.KEYCLOAK_CLIENT_ID || '',
+      client_secret: authEnv.KEYCLOAK_CLIENT_SECRET || '',
+      grant_type: "refresh_token",
+      refresh_token: token.refreshToken || '',
+      scope: 'openid profile email',
+    };
+
+    const tokenEndpoint = `${authEnv.KEYCLOAK_ISSUER}/protocol/openid-connect/token`;
+
+    const response = await fetch(tokenEndpoint, {
+      body: new URLSearchParams(params),
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      method: "POST",
+    });
+
+    const refreshedTokens = await response.json();
+
+    if (!response.ok) {
+      throw refreshedTokens;
+    }
+
+    return {
+      ...token,
+      accessToken: refreshedTokens.access_token,
+      accessTokenExpires: Date.now() + refreshedTokens.expires_in * 1000,
+      refreshToken: refreshedTokens.refresh_token ?? token.refreshToken, // Fall back to old refresh token
+    };
+  } catch (error) {
+    console.log(error);
+
+    return {
+      ...token,
+      error: "RefreshAccessTokenError",
+    };
+  }
+}
 
 export default provider;

@@ -52,14 +52,17 @@ const nextAuthMiddleware = auth((req) => {
   const isLoggedIn = !!session?.expires;
 
   if (!isLoggedIn) {
-    // Redirect to welcome page if not logged in
-    return NextResponse.redirect(new URL('/welcome', req.url));
+    return NextResponse.redirect( new URL('/welcome', req.url));
   }
 
   // Remove & amend OAuth authorized header
   const requestHeaders = new Headers(req.headers);
+
+  // Check session for errors
+  const hasRefreshTokenError = session?.error === "NoRefreshTokenError" || session?.error === "RefreshAccessTokenError";
+
   requestHeaders.delete(OAUTH_AUTHORIZED);
-  if (isLoggedIn) requestHeaders.set(OAUTH_AUTHORIZED, 'true');
+  if (isLoggedIn && !hasRefreshTokenError) requestHeaders.set(OAUTH_AUTHORIZED, 'true');
 
   return NextResponse.next({
     request: {

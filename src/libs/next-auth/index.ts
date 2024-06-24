@@ -1,9 +1,18 @@
 import NextAuth from 'next-auth';
-
+import { JWT } from "@auth/core/jwt";
+import { Account, Session} from "@auth/core/types"
 import { authEnv } from '@/config/auth';
 
 import { ssoProviders } from './sso-providers';
+import { refreshAccessToken } from './sso-providers/keycloak'
 
+
+/**
+ * Initializes SSO providers based on environment variables.
+ *
+ * @returns {Array} An array of valid SSO providers' configurations.
+ * @throws {Error} If a specified provider is not supported.
+ */
 export const initSSOProviders = () => {
   return authEnv.NEXT_PUBLIC_ENABLE_NEXT_AUTH
     ? authEnv.NEXT_AUTH_SSO_PROVIDERS.split(/[,，]/).map((provider) => {
@@ -16,34 +25,89 @@ export const initSSOProviders = () => {
     : [];
 };
 
+/**
+ * JWT callback to process the JWT token.
+ *
+ * @param {Object} param - Contains the token and account information.
+ * @param {JWT} param.token - The current JWT token.
+ * @param {any} param.account - The account information from the authentication provider.
+ * @returns {Promise<JWT>} The processed token, refreshed if necessary.
+ */
+const jwtCallback = async ({token,account}: {
+    token: JWT;
+    // eslint-disable-next-line typescript-sort-keys/interface
+    account: Account | null;
+  }): Promise<JWT> => {
+
+  if (account) {
+    if (account.provider === 'keycloak' && account.access_token) {
+      token.accessToken = account.access_token;
+      token.accessTokenExpires = (account.expires_at ?? 0) * 1000;
+      token.refreshToken = account.refresh_token;
+      token.ignoreRefreshToken = false
+    } else {
+      token.ignoreRefreshToken = true;
+    }
+    token.userId = account.providerAccountId;
+  }
+
+  if (token.ignoreRefreshToken) { // quick path for skipping refresh logic
+    return token;
+  } else {
+    // Get current token if not expired
+    if (Date.now() < token.accessTokenExpires) {
+      return token;
+    }
+
+     // Refresh access token
+    const refreshedToken = await refreshAccessToken(token);
+    if (refreshedToken.error) {
+      // Handle error by invalidating the session or taking necessary action
+      token.error = refreshedToken.error;
+      token.accessToken = undefined;
+      token.refreshToken = undefined;
+      token.accessTokenExpires = 0;
+    }
+
+    return refreshedToken;
+  }
+};
+
+/**
+ * Session callback to process the session object.
+ *
+ * @param {Object} param - Contains the session and token information.
+ * @param {Session} param.session - The current session.
+ * @param {JWT} param.token - The JWT token.
+ * @returns {Promise<Session>} The processed session object.
+ */
+const sessionCallback = async ({session,token}: {
+  session: Session;
+  token: JWT;
+}): Promise<Session> => {
+
+  if (session.user) {
+    session.user.id = token.userId ?? session.user.id;
+    session.accessToken = token.accessToken ?? session.accessToken;
+    session.error = token.error;
+  }
+  return session;
+};
+
+/**
+ * Configures NextAuth with necessary callbacks and providers.
+ */
 const nextAuth = NextAuth({
   callbacks: {
-    // Note: Data processing order of callback: authorize --> jwt --> session
-    async jwt({ token, account }) {
-      // Auth.js will process the `providerAccountId` automatically
-      // ref: https://authjs.dev/reference/core/types#provideraccountid
-      if (account) {
-        if (account.provider === 'keycloak' && account?.access_token) {
-          token.access_token = account?.access_token
-        }
-        token.userId = account.providerAccountId;
-      }
-      return token;
-    },
-    async session({ session, token }) {
-      // Pick userid from token
-      if (session.user) {
-        session.user.id = (token.userId ?? session.user.id) as string;
-        session.access_token = token.access_token ?? session.access_token
-      }
-      return session;
-    },
+    jwt: jwtCallback,
+    session: sessionCallback,
   },
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
   trustHost: true,
 });
 
+// Export handlers for GET and POST requests and the auth object.
 export const {
   handlers: { GET, POST },
   auth,
