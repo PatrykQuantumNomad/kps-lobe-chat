@@ -51,6 +51,11 @@ const jwtCallback = async ({token,account}: {
     token.userId = account.providerAccountId;
   }
 
+  // If there's no access token, it means the user is not authenticated
+  if (!token.accessToken) {
+    return token;
+  }
+
   if (token.ignoreRefreshToken) { // quick path for skipping refresh logic
     return token;
   } else {
@@ -104,6 +109,10 @@ const nextAuth = NextAuth({
   },
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
+  session: {
+    maxAge: 1*30*60, // 30 min
+    strategy: 'jwt',
+  },
   trustHost: true,
 });
 

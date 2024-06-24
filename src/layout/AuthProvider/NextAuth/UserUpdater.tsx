@@ -7,13 +7,37 @@ import { createStoreUpdater } from 'zustand-utils';
 import { useUserStore } from '@/store/user';
 import { LobeUser } from '@/types/user';
 
+import { useIdleTimer } from 'react-idle-timer';
+
+// eslint-disable-next-line unicorn/numeric-separators-style
+const CHECK_SESSION_EXP_TIME = 300000; // 5 mins
+// eslint-disable-next-line unicorn/numeric-separators-style
+const SESSION_IDLE_TIME = 900000; // 15 mins
+
+const onUserIdle = () => {
+  console.log('IDLE');
+};
+
+const onUserActive = () => {
+  console.log('ACTIVE');
+};
+
 // update the user data into the context
 const UserUpdater = memo(() => {
   const { data: session, status, update  } = useSession();
+  const signOut = useUserStore((s) => s.logout);
+
   const isSignedIn = (status === 'authenticated' && session && !!session.user) || false;
 
   const nextUser = session?.user;
   const useStoreUpdater = createStoreUpdater(useUserStore);
+
+  const { isIdle } = useIdleTimer({
+    onActive: onUserActive,
+    onIdle: onUserIdle,
+    throttle: 500,
+    timeout: SESSION_IDLE_TIME, //milliseconds
+  });
 
   const lobeUser = {
     avatar: nextUser?.image,
@@ -31,13 +55,35 @@ const UserUpdater = memo(() => {
 
   // Polling the session every 1 min
   useEffect(() => {
-    const interval = setInterval(() => update(), 1000 * 60)
-    return () => clearInterval(interval)
+    if (!isSignedIn) {
+      return; // Do not check session if the user is not signed in
+    }
+
+    const checkUserSession = setInterval(() => {
+      const expiresTimeTimestamp = Math.floor(new Date(session?.expires?? '').getTime());
+      const currentTimestamp = Date.now();
+      const timeRemaining = expiresTimeTimestamp - currentTimestamp;
+
+      // If the user session will expire before the next session check
+      // and the user is not idle, then we want to refresh the session
+      // on the client and request a token refresh on the backend
+      if (!isIdle() && timeRemaining < CHECK_SESSION_EXP_TIME) {
+        update()
+      } else if (timeRemaining < 0) {
+        // session has expired, logout the user and display session expiration message
+        signOut()
+      }
+    }, CHECK_SESSION_EXP_TIME)
+    return () => clearInterval(checkUserSession)
   }, [update])
 
   // Listen for when the page is visible, if the user switches tabs
   // and makes our tab visible again, re-fetch the session
   useEffect(() => {
+    if (!isSignedIn) {
+      return; // Do not add event listener if the user is not signed in
+    }
+
     const visibilityHandler = () =>
       document.visibilityState === "visible" && update()
     window.addEventListener("visibilitychange", visibilityHandler, false)

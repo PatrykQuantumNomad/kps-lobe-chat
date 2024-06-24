@@ -34,7 +34,6 @@ const Category = memo(() => {
       label: t('signout', { ns: 'auth' }),
       onClick: () => {
         signOut();
-        router.push('/welcome');
       },
     },
   ];
