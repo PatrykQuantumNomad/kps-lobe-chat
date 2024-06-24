@@ -18,10 +18,14 @@ import { authEnv } from '@/config/auth';
 const provider = {
   id: 'keycloak',
   provider: KeycloakProvider({
-    authorization: { params: { scope: 'openid email profile offline_access' } },
+    authorization: {
+      params: { scope: 'openid email profile offline_access' },
+      url: `${authEnv.KEYCLOAK_ISSUER}/protocol/openid-connect/auth`,
+    },
     clientId: authEnv.KEYCLOAK_CLIENT_ID,
     clientSecret: authEnv.KEYCLOAK_CLIENT_SECRET,
     issuer: authEnv.KEYCLOAK_ISSUER,
+    wellKnown: `${authEnv.KEYCLOAK_ISSUER}/.well-known/openid-configuration`,
   }),
 };
 

@@ -107,6 +107,7 @@ const nextAuth = NextAuth({
     jwt: jwtCallback,
     session: sessionCallback,
   },
+  debug: true,
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
   session: {
