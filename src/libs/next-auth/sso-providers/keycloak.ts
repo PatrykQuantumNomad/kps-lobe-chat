@@ -18,7 +18,7 @@ import { authEnv } from '@/config/auth';
 const provider = {
   id: 'keycloak',
   provider: KeycloakProvider({
-    authorization: { params: { scope: 'openid email profile' } },
+    authorization: { params: { scope: 'openid email profile offline_access' } },
     clientId: authEnv.KEYCLOAK_CLIENT_ID,
     clientSecret: authEnv.KEYCLOAK_CLIENT_SECRET,
     issuer: authEnv.KEYCLOAK_ISSUER,
@@ -46,11 +46,12 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
 
   try {
     const params: Record<string, string> = {
-      client_id: authEnv.KEYCLOAK_CLIENT_ID || '',
-      client_secret: authEnv.KEYCLOAK_CLIENT_SECRET || '',
+      client_id: authEnv.KEYCLOAK_CLIENT_ID?? '',
+      client_secret: authEnv.KEYCLOAK_CLIENT_SECRET?? '',
       grant_type: "refresh_token",
-      refresh_token: token.refreshToken || '',
-      scope: 'openid profile email',
+      redirect_uri: process.env.NEXTAUTH_URL?? '',
+      refresh_token: token.refreshToken?? '',
+      scope: 'openid profile email offline_access',
     };
 
     const tokenEndpoint = `${authEnv.KEYCLOAK_ISSUER}/protocol/openid-connect/token`;

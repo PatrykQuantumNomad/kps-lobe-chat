@@ -10,7 +10,7 @@ import { LobeUser } from '@/types/user';
 import { useIdleTimer } from 'react-idle-timer';
 
 // eslint-disable-next-line unicorn/numeric-separators-style
-const CHECK_SESSION_EXP_TIME = 300000; // 5 mins
+const UPDATE_SESSION_TIME = 300000; // 5 mins
 // eslint-disable-next-line unicorn/numeric-separators-style
 const SESSION_IDLE_TIME = 900000; // 15 mins
 
@@ -64,16 +64,14 @@ const UserUpdater = memo(() => {
       const currentTimestamp = Date.now();
       const timeRemaining = expiresTimeTimestamp - currentTimestamp;
 
-      // If the user session will expire before the next session check
-      // and the user is not idle, then we want to refresh the session
-      // on the client and request a token refresh on the backend
-      if (!isIdle() && timeRemaining < CHECK_SESSION_EXP_TIME) {
+      // As long as the client is not idle and session has not expired refresh the session
+      if (!isIdle() && timeRemaining > 0) {
         update()
       } else if (timeRemaining < 0) {
         // session has expired, logout the user and display session expiration message
         signOut()
       }
-    }, CHECK_SESSION_EXP_TIME)
+    }, UPDATE_SESSION_TIME)
     return () => clearInterval(checkUserSession)
   }, [update])
 
