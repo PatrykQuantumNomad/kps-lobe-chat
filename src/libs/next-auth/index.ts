@@ -107,11 +107,14 @@ const nextAuth = NextAuth({
     jwt: jwtCallback,
     session: sessionCallback,
   },
-  debug: true,
+  debug: false,
+  jwt: {
+    maxAge: 25*60, // 25 min
+  },
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
   session: {
-    maxAge: 1*30*60, // 30 min
+    maxAge: 25*60, // 25 min
     strategy: 'jwt',
   },
   trustHost: true,
