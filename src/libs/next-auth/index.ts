@@ -106,27 +106,12 @@ const signInCallback = async ({ account }: { account: Account | null}) => {
   return true;
 };
 
-const redirectCallback = async({url, baseUrl}: {baseUrl: string, url: string}) => {
-    // Allows relative callback URLs
-
-    console.log(`URL: ${url}, BaseURL: ${baseUrl}`)
-
-    if (url.startsWith("/")) return `${baseUrl}${url}`
-
-    // Allows callback URLs on the same origin
-    else if (new URL(url).origin === baseUrl) return url
-
-    return baseUrl
-}
-
-
 /**
  * Configures NextAuth with necessary callbacks and providers.
  */
 export const { auth, handlers, signIn, signOut } = NextAuth({
   callbacks: {
     jwt: jwtCallback,
-    //redirect: redirectCallback,
     session: sessionCallback,
     signIn: signInCallback,
   },
