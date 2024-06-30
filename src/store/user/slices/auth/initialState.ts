@@ -1,4 +1,6 @@
-import { Session, User } from '@auth/core/types';
+import { User } from '@auth/core/types';
+import { Session } from 'next-auth';
+
 import {
   ActiveSessionResource,
   SignInProps,

@@ -8,7 +8,7 @@
  */
 
 import KeycloakProvider from 'next-auth/providers/keycloak';
-import type { JWT } from "@auth/core/jwt"
+import type { JWT } from "next-auth/jwt"
 import { authEnv } from '@/config/auth';
 
 /**
@@ -53,7 +53,6 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
       client_id: authEnv.KEYCLOAK_CLIENT_ID?? '',
       client_secret: authEnv.KEYCLOAK_CLIENT_SECRET?? '',
       grant_type: "refresh_token",
-      redirect_uri: process.env.NEXTAUTH_URL?? '',
       refresh_token: token.refreshToken?? '',
       scope: 'openid profile email offline_access',
     };

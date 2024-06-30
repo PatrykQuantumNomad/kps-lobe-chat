@@ -1,11 +1,10 @@
-import NextAuth from 'next-auth';
-import { JWT } from "@auth/core/jwt";
-import { Account, Session} from "@auth/core/types"
+import NextAuth, { Session} from 'next-auth';
+import { JWT } from "next-auth/jwt"
+import { Account } from "@auth/core/types"
 import { authEnv } from '@/config/auth';
 
 import { ssoProviders } from './sso-providers';
 import { refreshAccessToken } from './sso-providers/keycloak'
-
 
 /**
  * Initializes SSO providers based on environment variables.
@@ -33,10 +32,9 @@ export const initSSOProviders = () => {
  * @param {any} param.account - The account information from the authentication provider.
  * @returns {Promise<JWT>} The processed token, refreshed if necessary.
  */
-const jwtCallback = async ({token,account}: {
-    token: JWT;
-    // eslint-disable-next-line typescript-sort-keys/interface
+const jwtCallback = async ({token, account}: {
     account: Account | null;
+    token: JWT;
   }): Promise<JWT> => {
 
   if (account) {
@@ -99,17 +97,45 @@ const sessionCallback = async ({session,token}: {
   return session;
 };
 
+// Updated: handle signIn errors
+const signInCallback = async ({ account }: { account: Account | null}) => {
+  if (account && account.provider === 'keycloak' && account.error) {
+      console.error('Error during Keycloak login:', account.error);
+      return `/auth/error?error=${encodeURIComponent("Testing")}`;
+    }
+  return true;
+};
+
+const redirectCallback = async({url, baseUrl}: {baseUrl: string, url: string}) => {
+    // Allows relative callback URLs
+
+    console.log(`URL: ${url}, BaseURL: ${baseUrl}`)
+
+    if (url.startsWith("/")) return `${baseUrl}${url}`
+
+    // Allows callback URLs on the same origin
+    else if (new URL(url).origin === baseUrl) return url
+
+    return baseUrl
+}
+
+
 /**
  * Configures NextAuth with necessary callbacks and providers.
  */
-const nextAuth = NextAuth({
+export const { auth, handlers, signIn, signOut } = NextAuth({
   callbacks: {
     jwt: jwtCallback,
+    //redirect: redirectCallback,
     session: sessionCallback,
+    signIn: signInCallback,
   },
   debug: false,
   jwt: {
     maxAge: 25*60, // 25 min
+  },
+  pages:{
+    error: "/auth/error"
   },
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
@@ -119,9 +145,3 @@ const nextAuth = NextAuth({
   },
   trustHost: true,
 });
-
-// Export handlers for GET and POST requests and the auth object.
-export const {
-  handlers: { GET, POST },
-  auth,
-} = nextAuth;

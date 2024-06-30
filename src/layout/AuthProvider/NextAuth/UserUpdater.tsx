@@ -1,7 +1,7 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { memo, useEffect } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { createStoreUpdater } from 'zustand-utils';
 
 import { useUserStore } from '@/store/user';
@@ -26,6 +26,7 @@ const onUserActive = () => {
 const UserUpdater = memo(() => {
   const { data: session, status, update  } = useSession();
   const signOut = useUserStore((s) => s.logout);
+  const [error, setError] = useState(null)
 
   const isSignedIn = (status === 'authenticated' && session && !!session.user) || false;
 
@@ -66,7 +67,7 @@ const UserUpdater = memo(() => {
 
       // As long as the client is not idle and session has not expired refresh the session
       if (!isIdle() && timeRemaining > 0) {
-        update()
+        update().catch(err => setError(err));
       } else if (timeRemaining < 0) {
         // session has expired, logout the user and display session expiration message
         signOut()
@@ -89,7 +90,11 @@ const UserUpdater = memo(() => {
       window.removeEventListener("visibilitychange", visibilityHandler, false)
   }, [update])
 
-  return null;
+  return  (
+    <div>
+      {error && <div className="error">Session error: {error}</div>} {/* Display error */}
+    </div>
+  );
 });
 
 export default UserUpdater;

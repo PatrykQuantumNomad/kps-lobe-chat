@@ -48,6 +48,8 @@ steps:
       - 'CLOUDSDK_COMPUTE_ZONE=${_CLUSTER_LOCATION}'
       - 'CLOUDSDK_CONTAINER_CLUSTER=${_CLUSTER_NAME}'
       - 'USE_INTERNAL_IP=true'
+      - 'BASTION_HOST_INSTANCE_NAME=${_BASTION_HOST_NAME}'
+      - 'BASTION_HOST_ZONE=${_BASTION_HOST_ZONE}'
     dir: "helm"
 substitutions:
   _INGRESS_HOSTNAME: ai.kubert.tekstackapps.com

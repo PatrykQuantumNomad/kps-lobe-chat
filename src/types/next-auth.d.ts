@@ -5,8 +5,8 @@ declare module 'next-auth' {
    * Returned by `useSession`, `auth`, contains information about the active session.
    */
   interface Session {
-    accessToken: string;
-    error: string;
+    accessToken?: string;
+    error?: string;
     user: {
       firstName?: string;
     } & DefaultSession['user'];
@@ -17,12 +17,12 @@ declare module 'next-auth' {
    */
 }
 
-declare module '@auth/core/jwt' {
+declare module "next-auth/jwt" {
   /** Returned by the `jwt` callback and `auth`, when using JWT sessions */
   interface JWT {
     accessToken?: string;
     accessTokenExpires: number;
-    error: string;
+    error?: string;
     ignoreRefreshToken: boolean;
     refreshToken?: string;
     userId: string;

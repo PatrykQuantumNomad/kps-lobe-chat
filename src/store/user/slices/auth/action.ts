@@ -48,8 +48,9 @@ export const createAuthSlice: StateCreator<
 
     const enableNextAuth = get().enabledNextAuth;
     if (enableNextAuth) {
-      const { signIn } = await import('next-auth/react');
-      signIn(undefined,{callbackUrl: `${window.location.origin}/chat`});
+        const { signIn } = await import('next-auth/react');
+
+        signIn(undefined,{callbackUrl: `${window.location.origin}/chat`});
     }
   },
 

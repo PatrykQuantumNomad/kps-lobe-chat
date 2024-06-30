@@ -35,7 +35,8 @@ const nextAuthMiddleware = auth((req) => {
     req.nextUrl.pathname === '/api/auth/csrf' ||
     req.nextUrl.pathname === '/api/auth/callback' ||
     req.nextUrl.pathname === '/api/auth/callback/keycloak' ||
-    req.nextUrl.pathname === '/api/auth/signout'
+    req.nextUrl.pathname === '/api/auth/signout' ||
+    req.nextUrl.pathname === '/auth/error'
   ) {
     return NextResponse.next();
   }
