@@ -50,7 +50,7 @@ export const createAuthSlice: StateCreator<
     if (enableNextAuth) {
         const { signIn } = await import('next-auth/react');
 
-        signIn(undefined,{callbackUrl: `${window.location.origin}/chat`});
+        signIn("keycloak",{callbackUrl: `${window.location.origin}/chat`});
     }
   },
 

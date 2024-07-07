@@ -117,7 +117,8 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   },
   debug: false,
   jwt: {
-    maxAge: 25*60, // 25 min
+    // Seconds - How long until an idle session expires and is no longer valid.
+    maxAge: 24 * 60 * 60, // 1 day
   },
   pages:{
     error: "/auth/error"

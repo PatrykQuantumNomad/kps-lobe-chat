@@ -14,7 +14,9 @@ const Layout = memo<LayoutProps>(({ children, nav }) => {
   const theme = useTheme();
   const pathname = usePathname()
 
-  const isWelcomePage = pathname === '/welcome'; // Adjust the path according to your routing
+  // Check for specific paths to conditionally render the navigation
+  const skipNav = pathname === '/welcome' || pathname === '/auth/error';
+
 
   return (
     <Flexbox
@@ -26,7 +28,7 @@ const Layout = memo<LayoutProps>(({ children, nav }) => {
       }}
       width={'100%'}
     >
-      {!isWelcomePage && nav}
+      {!skipNav && nav}
       {children}
     </Flexbox>
   );

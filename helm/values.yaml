@@ -39,8 +39,6 @@ extraEnvVars:
     value: 'model=gpt-4o;tts.sttLocale=en-US;plugins=search-engine,lobe-image-designer;inputTemplate="Hello; I am a Kubert assistant;"'
   - name: "KEYCLOAK_ISSUER"
     value: "https://${_KEYCLOAK_DOMAIN}/realms/${_KEYCLOAK_OPS_REALM}"
-  - name: "NEXTAUTH_URL"
-    value: "https://${_INGRESS_HOSTNAME}/api/auth"
   - name: "NEXT_AUTH_SECRET"
     value: "${_COOKIE}"
   - name: "NEXT_AUTH_SSO_PROVIDERS"
