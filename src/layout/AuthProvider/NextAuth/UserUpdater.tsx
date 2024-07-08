@@ -54,7 +54,13 @@ const UserUpdater = memo(() => {
   useStoreUpdater('nextSession', session);
   useStoreUpdater('nextUser', nextUser);
 
-  // Polling the session every 1 min
+  // Listen for session changes to detect refresh token errors
+  useEffect(() => {
+    if (session?.signOut) {
+      signOut();
+    }
+  }, [session, signOut]);
+
   useEffect(() => {
     if (!isSignedIn) {
       return; // Do not check session if the user is not signed in
@@ -74,7 +80,7 @@ const UserUpdater = memo(() => {
       }
     }, UPDATE_SESSION_TIME)
     return () => clearInterval(checkUserSession)
-  }, [update])
+  }, [update, isSignedIn, isIdle, session?.expires, signOut])
 
   // Listen for when the page is visible, if the user switches tabs
   // and makes our tab visible again, re-fetch the session
@@ -88,7 +94,7 @@ const UserUpdater = memo(() => {
     window.addEventListener("visibilitychange", visibilityHandler, false)
     return () =>
       window.removeEventListener("visibilitychange", visibilityHandler, false)
-  }, [update])
+  }, [update, isSignedIn])
 
   return  (
     <div>

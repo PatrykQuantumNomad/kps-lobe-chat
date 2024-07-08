@@ -47,6 +47,7 @@ const jwtCallback = async ({token, account}: {
       token.ignoreRefreshToken = true;
     }
     token.userId = account.providerAccountId;
+    token.signOut = false;
   }
 
   // If there's no access token, it means the user is not authenticated
@@ -70,6 +71,7 @@ const jwtCallback = async ({token, account}: {
       token.accessToken = undefined;
       token.refreshToken = undefined;
       token.accessTokenExpires = 0;
+      token.signOut = true;
     }
 
     return refreshedToken;
@@ -93,17 +95,10 @@ const sessionCallback = async ({session,token}: {
     session.user.id = token.userId ?? session.user.id;
     session.accessToken = token.accessToken ?? session.accessToken;
     session.error = token.error;
+    session.signOut = token.signOut;
   }
-  return session;
-};
 
-// Updated: handle signIn errors
-const signInCallback = async ({ account }: { account: Account | null}) => {
-  if (account && account.provider === 'keycloak' && account.error) {
-      console.error('Error during Keycloak login:', account.error);
-      return `/auth/error?error=${encodeURIComponent("Testing")}`;
-    }
-  return true;
+  return session;
 };
 
 /**
@@ -113,7 +108,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   callbacks: {
     jwt: jwtCallback,
     session: sessionCallback,
-    signIn: signInCallback,
   },
   debug: false,
   jwt: {

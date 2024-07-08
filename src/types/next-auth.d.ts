@@ -7,6 +7,7 @@ declare module 'next-auth' {
   interface Session {
     accessToken?: string;
     error?: string;
+    signOut?: boolean;
     user: {
       firstName?: string;
     } & DefaultSession['user'];
@@ -25,6 +26,7 @@ declare module "next-auth/jwt" {
     error?: string;
     ignoreRefreshToken: boolean;
     refreshToken?: string;
+    signOut?: boolean;
     userId: string;
   }
 }
