@@ -111,7 +111,6 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   },
   debug: false,
   jwt: {
-    // Seconds - How long until an idle session expires and is no longer valid.
     maxAge: 24 * 60 * 60, // 1 day
   },
   pages:{
@@ -120,7 +119,7 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   providers: initSSOProviders(),
   secret: authEnv.NEXT_AUTH_SECRET,
   session: {
-    maxAge: 25*60, // 25 min
+    maxAge: 24 * 60 * 60, // 1 day
     strategy: 'jwt',
   },
   trustHost: true,
