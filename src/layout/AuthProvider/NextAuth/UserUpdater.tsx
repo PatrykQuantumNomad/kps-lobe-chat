@@ -54,28 +54,22 @@ const UserUpdater = memo(() => {
   useStoreUpdater('nextSession', session);
   useStoreUpdater('nextUser', nextUser);
 
-  // Listen for session changes to detect refresh token errors
+  // Listen for session changes to detect token errors and sign out
   useEffect(() => {
-    if (session?.signOut) {
+    if (session?.error || session?.signOut) {
       signOut();
     }
   }, [session, signOut]);
 
-  useEffect(() => {
-    if (!isSignedIn) {
-      return; // Do not check session if the user is not signed in
-    }
 
+  useEffect(() => {
     const checkUserSession = setInterval(() => {
       const expiresTimeTimestamp = Math.floor(new Date(session?.expires?? '').getTime());
       const currentTimestamp = Date.now();
       const timeRemaining = expiresTimeTimestamp - currentTimestamp;
-
-      // As long as the client is not idle and session has not expired refresh the session
       if (!isIdle() && timeRemaining > 0) {
         update().catch(err => setError(err));
-      } else if (timeRemaining < 0) {
-        // session has expired, logout the user and display session expiration message
+      } else if (isIdle() || timeRemaining < 0) {
         signOut()
       }
     }, UPDATE_SESSION_TIME)
@@ -85,10 +79,6 @@ const UserUpdater = memo(() => {
   // Listen for when the page is visible, if the user switches tabs
   // and makes our tab visible again, re-fetch the session
   useEffect(() => {
-    if (!isSignedIn) {
-      return; // Do not add event listener if the user is not signed in
-    }
-
     const visibilityHandler = () =>
       document.visibilityState === "visible" && update()
     window.addEventListener("visibilitychange", visibilityHandler, false)
