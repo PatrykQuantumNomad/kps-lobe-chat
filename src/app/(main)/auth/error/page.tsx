@@ -81,7 +81,7 @@ const AuthErrorPage = (() => {
         {errorMap[errorType]}
       </div>
       <Flexbox gap={12} horizontal style={{ marginBottom: "1em" }}>
-        <Link href="/">
+        <Link href="/welcome">
           <Button type="primary">{t("error.backHome")}</Button>
         </Link>
       </Flexbox>

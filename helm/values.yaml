@@ -51,8 +51,6 @@ extraEnvVars:
     value: "https://${_AGENT_REPO_HOSTNAME}"
   - name: PLUGINS_INDEX_URL
     value: "https://${_PLUGIN_REPO_HOSTNAME}"
-  - name: "NEXT_PUBLIC_BASE_URL"
-    value: "https://${_INGRESS_HOSTNAME}"
 deploymentAnnotations:
   "secret.reloader.stakater.com/reload": ${_LOBE_CHAT_SECRET}
 extraEnvVarsSecret: ${_LOBE_CHAT_SECRET}
