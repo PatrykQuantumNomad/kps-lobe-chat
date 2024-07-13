@@ -40,8 +40,9 @@ const provider = {
  * If the refresh fails, it logs the error and returns the old token object with an error field.
  */
 export async function refreshAccessToken(token: JWT): Promise<JWT> {
+  console.log("[Keycloak] Refreshing access token");
   if (!token.refreshToken) {
-    console.log("No refresh token available. User must log in again.");
+    console.log("[Keycloak] No refresh token available. User must log in again.");
     return {
       ...token,
       error: "NoRefreshTokenError",
@@ -49,6 +50,7 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
   }
 
   try {
+    console.log("[Keycloak] Refresh token available. Proceeding with token refresh.");
     const params: Record<string, string> = {
       client_id: authEnv.KEYCLOAK_CLIENT_ID?? '',
       client_secret: authEnv.KEYCLOAK_CLIENT_SECRET?? '',
@@ -58,6 +60,8 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
     };
 
     const tokenEndpoint = `${authEnv.KEYCLOAK_ISSUER}/protocol/openid-connect/token`;
+    console.log("[Keycloak] Token endpoint:", tokenEndpoint);
+    console.log("[Keycloak] Refresh request parameters:", params);
 
     const response = await fetch(tokenEndpoint, {
       body: new URLSearchParams(params),
@@ -68,11 +72,14 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
     });
 
     const refreshedTokens = await response.json();
+    console.log("[Keycloak] Refreshed tokens response:", refreshedTokens);
 
     if (!response.ok) {
+      console.error("[Keycloak] Failed to refresh token:", refreshedTokens);
       throw refreshedTokens;
     }
 
+    console.log("[Keycloak] Token refreshed successfully");
     return {
       ...token,
       accessToken: refreshedTokens.access_token,
@@ -80,7 +87,7 @@ export async function refreshAccessToken(token: JWT): Promise<JWT> {
       refreshToken: refreshedTokens.refresh_token ?? token.refreshToken, // Fall back to old refresh token
     };
   } catch (error) {
-    console.log(error);
+    console.error("[Keycloak] Error refreshing token:", error);
 
     return {
       ...token,

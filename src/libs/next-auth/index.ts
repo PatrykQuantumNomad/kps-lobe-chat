@@ -15,9 +15,13 @@ import { refreshAccessToken } from './sso-providers/keycloak'
 export const initSSOProviders = () => {
   return authEnv.NEXT_PUBLIC_ENABLE_NEXT_AUTH
     ? authEnv.NEXT_AUTH_SSO_PROVIDERS.split(/[,，]/).map((provider) => {
+        console.log(`[NextAuth] Checking provider: ${provider}`);
         const validProvider = ssoProviders.find((item) => item.id === provider);
 
-        if (validProvider) return validProvider.provider;
+        if (validProvider) {
+          console.log(`[NextAuth] Provider ${provider} is valid`);
+          return validProvider.provider;
+        }
 
         throw new Error(`[NextAuth] provider ${provider} is not supported`);
       })
@@ -52,21 +56,26 @@ const jwtCallback = async ({token, account}: {
 
   // If there's no access token, it means the user is not authenticated
   if (!token.accessToken) {
+    console.log("[NextAuth] No access token found");
     return token;
   }
 
   if (token.ignoreRefreshToken) { // quick path for skipping refresh logic
+    console.log("[NextAuth] Ignoring refresh token");
     return token;
   } else {
     // Get current token if not expired
     if (Date.now() < token.accessTokenExpires) {
+      console.log("[NextAuth] Token not expired, returning current token");
       return token;
     }
 
      // Refresh access token
+    console.log("[NextAuth] Access token expired, refreshing token");
     const refreshedToken = await refreshAccessToken(token);
+    console.log("[NextAuth] Refreshed token:", refreshedToken);
     if (refreshedToken.error) {
-      // Handle error by invalidating the session or taking necessary action
+      console.log("[NextAuth] Error refreshing token:", refreshedToken.error);
       token.error = refreshedToken.error;
       token.accessToken = undefined;
       token.refreshToken = undefined;
@@ -90,6 +99,9 @@ const sessionCallback = async ({session,token}: {
   session: Session;
   token: JWT;
 }): Promise<Session> => {
+  console.log("[NextAuth] Session callback called");
+  console.log("[NextAuth] Session before processing:", session);
+  console.log("[NextAuth] Token:", token);
 
   if (session.user) {
     session.user.id = token.userId ?? session.user.id;
@@ -98,6 +110,7 @@ const sessionCallback = async ({session,token}: {
     session.signOut = token.signOut;
   }
 
+  console.log("[NextAuth] Session after processing:", session);
   return session;
 };
 
